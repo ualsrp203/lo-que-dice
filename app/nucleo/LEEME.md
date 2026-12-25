@@ -1,0 +1,1 @@
+Todo lo de esta carpeta es puro (sin pantalla) menos `ojo.js` y `oido.js`, que cargan los modelos de Google. La medición de `medicion/` importa estos mismos archivos: si cambias algo aquí, vuelve a medir.

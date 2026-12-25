@@ -1,0 +1,6 @@
+// Guarda la aplicación entera para que funcione sin internet. Solo sirve archivos propios.
+const V = 'lo-que-dice-2', BASE = ['./', 'index.html', 'estilo.css', 'app.js', 'ui.js', 'almacen.js', 'captura.js', 'muestra.js', 'trazo.js', 'prueba.js', 'nucleo/gestos.js', 'nucleo/cerebro.js', 'nucleo/contexto.js', 'nucleo/estadistica.js', 'nucleo/reparto.js', 'nucleo/ojo.js', 'nucleo/oido.js', 'app.webmanifest', 'icono.svg', 'icono-192.png', 'letras/atkinson-latin.woff2', 'letras/piazzolla-latin.woff2', 'letras/piazzolla-cursiva-latin.woff2',
+ 'vendor/audio/audio_bundle.mjs', 'vendor/audio/audio_wasm_internal.js', 'vendor/audio/audio_wasm_internal.wasm', 'modelos/yamnet_embedder.tflite'];
+self.addEventListener('install', e => e.waitUntil(caches.open(V).then(c => c.addAll(BASE)).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x !== V).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const u = new URL(e.request.url); if (e.request.method !== 'GET' || u.origin !== location.origin || u.pathname.startsWith('/datos/')) return; e.respondWith(caches.match(e.request, { ignoreSearch: true }).then(r => r || fetch(e.request))); });

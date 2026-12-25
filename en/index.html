@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>What Pablo says</title>
+<meta name="description" content="Pablo does not speak. Can you tell what he is saying? A video dictionary of one single person, made by their family.">
+<link rel="canonical" href="https://ualsrp203.github.io/lo-que-dice/en/">
+<link rel="alternate" hreflang="es" href="https://ualsrp203.github.io/lo-que-dice/"><link rel="alternate" hreflang="en" href="https://ualsrp203.github.io/lo-que-dice/en/"><link rel="alternate" hreflang="x-default" href="https://ualsrp203.github.io/lo-que-dice/en/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ualsrp203.github.io/lo-que-dice/en/"><meta property="og:title" content="What Pablo says"><meta property="og:description" content="Pablo does not speak. Can you tell what he is saying? A video dictionary of one single person, made by their family."><meta property="og:image" content="https://ualsrp203.github.io/lo-que-dice/tarjeta-en.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="../app/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../web.css">
+<script type="module" src="../juego.js"></script>
+</head>
+<body>
+<a class="salta" href="#proyecto">Skip to content</a>
+<header><a class="voz" href="../en/">What Pablo says</a><nav><a href="#medido" class="prescinde">Results</a><a href="#contacto">Contact</a><a href="../">Español</a></nav></header>
+<main>
+<section id="juego" aria-label="Game">
+<div class="escena"><canvas id="pablo" width="1100" height="1100" role="img"></canvas><div class="fila"><button id="repite"></button><button id="oye"></button></div></div>
+<div class="habla" id="habla"><noscript><h1>What Pablo says</h1><p>The game needs JavaScript. You can read about the project below.</p></noscript></div>
+</section>
+<section class="tramo" id="proyecto"><div><h2>The day the teacher changes</h2></div><div><p>Some people do not speak and say a great deal. They touch their ear, shake their hands, make a rising sound. At home they are understood. When a new teacher or a night nurse arrives, nobody else knows what it means.</p>
+<p>“What Pablo says” keeps that in a dictionary: a video of each gesture, what it means and what to do. The family writes it, and whoever has just arrived looks it up.</p>
+<p>It also prints on paper, for a school bag or a hospital bedside table.</p></div></section>
+<section class="tramo azul"><div><h2>If in doubt, record the gesture</h2><p>The phone compares it with the family’s videos and shows you the closest one. It does not translate or speak for anyone: it shows an example and you decide.</p>
+<p>The drawings are the path of the hands, blue for the right and red for the left. The app compares that, plus fingers, head, face and sound.</p>
+<p>If it is unsure, it shows two or three options. If it does not know the gesture, it says so. Videos stay encrypted on the phone: there is no server.</p><p><a class="boton claro" href="../app/">Open the sample app (in Spanish)</a></p></div><ul class="alfabeto"><li data-gesto="agua"><span>Wants water</span></li><li data-gesto="mas"><span>Wants more</span></li><li data-gesto="duele"><span>Something hurts</span></li><li data-gesto="salir"><span>Wants to go out</span></li><li data-gesto="para"><span>Wants you to stop</span></li><li data-gesto="sigue"><span>Likes it, keep going</span></li></ul></section>
+<section class="tramo" id="medido"><div><h2>What I measured, including what went wrong</h2></div><div><table><caption>Using public recordings released by universities. None come from a patient or a family I know.</caption><thead><tr><th scope="col">Test</th><th scope="col">Correct</th><th scope="col">How to read it</th></tr></thead><tbody><tr><th scope="row">Six gestures by eight students, three examples of each</th><td>Almost 100%</td><td>Chance would be 17%. This is the easy case: large gestures, same day, no disability.</td></tr><tr><th scope="row">Learns one person’s gestures and watches another person</th><td>81%</td><td>When the shape of the gesture changes, it starts to fail.</td></tr><tr><th scope="row">A gesture nobody has taught it</th><td>6% errors</td><td>How often it wrongly says it is sure. It was 21% before I fixed it.</td></tr><tr><th scope="row">Sound only, from eight minimally speaking people</th><td>29%</td><td>Chance would be 22%. I tried eight ways to improve it and none worked. It needs to see the gesture.</td></tr></tbody></table><p class="nota">Data: <a href="https://personal.utdallas.edu/~kehtar/UTD-MHAD.html">UTD-MHAD</a> and <a href="https://zenodo.org/records/5786860">ReCANVo</a>. Method and limits are in the <a href="https://github.com/ualsrp203/lo-que-dice/blob/main/medicion/RESULTADOS.md">full results</a> (in Spanish).</p></div></section>
+<section class="tramo"><div><h2>What I do not know yet</h2></div><div><ul class="lisa"><li>Whether it works for people with cerebral palsy, autism or any other disability. It has not been tested with anyone.</li><li>Whether recording is worth a family’s time.</li><li>Whether a stranger understands better with the dictionary. The app includes a test to measure that.</li></ul><p>Finding out takes a study with families, approved by an ethics committee. Until then the app only works with the drawn character. It is not a medical device and does not replace speech therapy.</p><p>Other teams work close to this: Commalla (MIT) and Hum, with sounds; Voice4PIMD (Notre Dame), with cameras and sensors.</p></div></section>
+<section class="tramo azul" id="contacto"><div><h2>I am looking for people who know more than I do</h2></div><div><p>If you are a speech therapist, work in a special school or a charity, research augmentative communication or live with someone like Pablo, please tell me what is wrong with this.</p>
+<p>I am Santos Rubí Pérez, a Computer Engineering student at the University of Almería, Spain. With another project, RitmoGuard, I won first prize for best emerging innovative cybersecurity start-up from INCIBE and EUP Teruel.</p><div class="fila"><a class="boton" href="https://www.linkedin.com/in/santos-rub%C3%AD-p%C3%A9rez/">Message me on LinkedIn</a><a class="boton" href="https://github.com/ualsrp203/lo-que-dice">See the code</a></div></div></section>
+</main>
+<footer>Pablo is a made-up character. This site has no cookies or analytics and does not store your answers.</footer>
+</body>
+</html>

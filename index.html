@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Lo que dice Pablo</title>
+<meta name="description" content="Pablo no habla. ¿Entiendes lo que te dice? Un diccionario en vídeo de una sola persona, hecho por su familia.">
+<link rel="canonical" href="https://ualsrp203.github.io/lo-que-dice/">
+<link rel="alternate" hreflang="es" href="https://ualsrp203.github.io/lo-que-dice/"><link rel="alternate" hreflang="en" href="https://ualsrp203.github.io/lo-que-dice/en/"><link rel="alternate" hreflang="x-default" href="https://ualsrp203.github.io/lo-que-dice/en/">
+<meta property="og:type" content="website"><meta property="og:url" content="https://ualsrp203.github.io/lo-que-dice/"><meta property="og:title" content="Lo que dice Pablo"><meta property="og:description" content="Pablo no habla. ¿Entiendes lo que te dice? Un diccionario en vídeo de una sola persona, hecho por su familia."><meta property="og:image" content="https://ualsrp203.github.io/lo-que-dice/tarjeta-es.png"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="app/icono.svg" type="image/svg+xml">
+<link rel="stylesheet" href="web.css">
+<script type="module" src="juego.js"></script>
+</head>
+<body>
+<a class="salta" href="#proyecto">Ir al contenido</a>
+<header><a class="voz" href="./">Lo que dice Pablo</a><nav><a href="#medido" class="prescinde">Lo medido</a><a href="#contacto">Contacto</a><a href="en/">English</a></nav></header>
+<main>
+<section id="juego" aria-label="Juego">
+<div class="escena"><canvas id="pablo" width="1100" height="1100" role="img"></canvas><div class="fila"><button id="repite"></button><button id="oye"></button></div></div>
+<div class="habla" id="habla"><noscript><h1>Lo que dice Pablo</h1><p>Para jugar hace falta JavaScript. Debajo puedes leer sobre el proyecto.</p></noscript></div>
+</section>
+<section class="tramo" id="proyecto"><div><h2>El día que cambia la profesora</h2></div><div><p>Hay personas que no hablan y dicen muchas cosas. Se tocan la oreja, sacuden las manos, hacen un sonido que sube. En casa las entienden. Cuando llega una profesora nueva o una enfermera de noche, nadie más sabe qué significa.</p>
+<p>«Lo que dice Pablo» guarda eso en un diccionario: el vídeo de cada gesto, qué quiere decir y qué hay que hacer. Lo escribe la familia y lo consulta quien acaba de llegar.</p>
+<p>También sale en papel, para la mochila del cole o la mesilla del hospital.</p></div></section>
+<section class="tramo azul"><div><h2>Si dudas, grabas el gesto</h2><p>El móvil lo compara con los vídeos de la familia y te enseña el más parecido. No traduce ni habla por nadie: enseña un ejemplo y decides tú.</p>
+<p>Los dibujos son el camino de las manos, azul la derecha y rojo la izquierda. La aplicación compara eso, y además los dedos, la cabeza, la cara y el sonido.</p>
+<p>Si no lo tiene claro, enseña dos o tres posibilidades. Si no conoce el gesto, lo dice. Los vídeos se quedan cifrados en el móvil: no hay servidor.</p><p><a class="boton claro" href="app/">Abrir la aplicación de muestra</a></p></div><ul class="alfabeto"><li data-gesto="agua"><span>Quiere agua</span></li><li data-gesto="mas"><span>Quiere más</span></li><li data-gesto="duele"><span>Le duele algo</span></li><li data-gesto="salir"><span>Quiere salir</span></li><li data-gesto="para"><span>Quiere que pares</span></li><li data-gesto="sigue"><span>Le gusta, sigue</span></li></ul></section>
+<section class="tramo" id="medido"><div><h2>Lo que he medido, también lo que salió mal</h2></div><div><table><caption>Con grabaciones públicas de universidades. Ninguna es de un paciente ni de una familia que conozca.</caption><thead><tr><th scope="col">Prueba</th><th scope="col">Acierto</th><th scope="col">Cómo leerlo</th></tr></thead><tbody><tr><th scope="row">Seis gestos de ocho estudiantes, con tres ejemplos de cada uno</th><td>Casi 100 %</td><td>Al azar sería un 17 %. Es el caso fácil: gestos amplios, el mismo día y sin discapacidad.</td></tr><tr><th scope="row">Aprende los gestos de una persona y mira a otra</th><td>81 %</td><td>Cuando la forma del gesto cambia, empieza a fallar.</td></tr><tr><th scope="row">Un gesto que nadie le ha enseñado</th><td>6 % de errores</td><td>Es lo que falla diciendo que lo tiene claro. Antes de corregirlo era un 21 %.</td></tr><tr><th scope="row">Solo el sonido, de ocho personas que apenas hablan</th><td>29 %</td><td>Al azar sería un 22 %. Probé ocho formas de mejorarlo y ninguna funcionó. Necesita ver el gesto.</td></tr></tbody></table><p class="nota">Datos: <a href="https://personal.utdallas.edu/~kehtar/UTD-MHAD.html">UTD-MHAD</a> y <a href="https://zenodo.org/records/5786860">ReCANVo</a>. El método y los límites están en <a href="https://github.com/ualsrp203/lo-que-dice/blob/main/medicion/RESULTADOS.md">los resultados completos</a>.</p></div></section>
+<section class="tramo"><div><h2>Lo que todavía no sé</h2></div><div><ul class="lisa"><li>Si sirve con personas con parálisis cerebral, autismo u otra discapacidad. No se ha probado con ninguna.</li><li>Si a una familia le compensa el rato de grabar.</li><li>Si un desconocido entiende mejor con el diccionario. La aplicación trae una prueba para medirlo.</li></ul><p>Para saberlo hace falta un estudio con familias, con el visto bueno de un comité de ética. Hasta entonces la aplicación solo funciona con el personaje dibujado. No es un producto sanitario ni sustituye a la logopedia.</p><p>Otros equipos trabajan cerca de aquí: Commalla, del MIT, y Hum, con sonidos; Voice4PIMD, de Notre Dame, con cámaras y sensores.</p></div></section>
+<section class="tramo azul" id="contacto"><div><h2>Busco a quien sepa más que yo de esto</h2></div><div><p>Si eres logopeda, trabajas en una asociación o un colegio de educación especial, investigas en comunicación aumentativa o vives con alguien como Pablo, me ayudaría mucho que me dijeras qué está mal.</p>
+<p>Soy Santos Rubí Pérez y estudio Ingeniería Informática en la Universidad de Almería. Con otro proyecto, RitmoGuard, recibí el primer premio a la mejor start-up emergente innovadora en ciberseguridad de INCIBE y la EUP de Teruel.</p><div class="fila"><a class="boton" href="https://www.linkedin.com/in/santos-rub%C3%AD-p%C3%A9rez/">Escribirme por LinkedIn</a><a class="boton" href="https://github.com/ualsrp203/lo-que-dice">Ver el código</a></div></div></section>
+</main>
+<footer>Pablo es un personaje inventado. Esta web no usa cookies, ni estadísticas, ni guarda lo que respondes.</footer>
+</body>
+</html>
