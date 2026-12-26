@@ -143,8 +143,15 @@ function idioma() {
   }
   async function fin(bien) {
     // La app aprende de las dos primeras veces de cada gesto y se examina con la tercera, la misma que ha visto la familia.
-    const { Cerebro } = await import('../app/nucleo/cerebro.js'), c = new Cerebro(inventos.flatMap((x, k) => x.hechas.slice(0, 2).map((t, j) => ({ id: k * 2 + j, clase: k, gesto: t.gesto, sonido: null })))); let app = 0; inventos.forEach((x, k) => app += +c.responde({ gesto: x.hechas[2].gesto, sonido: null }).opciones[0].clase === k);
-    ve('texto solo', barra(sal), h('div', { class: 'texto' }, h('h1', {}, T.idiFin), h('div', { class: 'antes' }, h('p', {}, h('b', {}, `${bien}/3`), T.idiFam), h('p', {}, h('b', {}, `${app}/3`), T.idiApp)), h('p', {}, T.idiFinTxt(n)), h('div', { class: 'acciones' }, boton(T.probarOtra, idioma, 'fuerte'), boton(T.inicio, sal))));
+    const { Cerebro } = await import('../app/nucleo/cerebro.js'), c = new Cerebro(inventos.flatMap((x, k) => x.hechas.slice(0, 2).map((t, j) => ({ id: k * 2 + j, clase: k, gesto: t.gesto, sonido: null })))); let app = 0; inventos.forEach((x, k) => app += c.responde({ gesto: x.hechas[2].gesto, sonido: null }).opciones[0].clase === String(k));
+    ve('texto solo', barra(sal), h('div', { class: 'texto' }, h('h1', {}, T.idiFin), h('div', { class: 'antes' }, h('p', {}, h('b', {}, `${bien}/3`), T.idiFam), h('p', {}, h('b', {}, `${app}/3`), T.idiApp)), h('p', {}, T.idiFinTxt(n)), h('div', { class: 'acciones' }, boton(T.idiOtro, otro, 'fuerte'), boton(T.probarOtra, idioma), boton(T.inicio, sal))));
+  }
+  // Reconocer a alguien que nunca ha grabado ese gesto: aquí trabaja la red entrenada.
+  function otro() {
+    visor('neutro', h('h1', {}, T.idiOtroHaz(n)), sal, h('p', {}, T.idiOtroTxt), async gesto => {
+      const { imitador } = await import('../app/nucleo/imita.js'), r = (await imitador(inventos.flatMap((x, k) => x.hechas.map((t, j) => ({ id: k * 3 + j, clase: k, gesto: t.gesto }))))).quien(gesto), [a, b] = r.opciones.map(o => inventos[o.clase].que);
+      ve('texto solo', barra(sal), h('div', { class: 'texto' }, h('h1', {}, r.opciones[0].prob > .6 ? T.idiCreo(a) : T.idiNoSe(a, b)), h('div', { class: 'acciones' }, boton(T.repetir, otro, 'fuerte'), boton(T.inicio, sal))));
+    });
   }
 }
 

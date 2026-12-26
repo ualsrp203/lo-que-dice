@@ -2,7 +2,10 @@
 # Aprende con PopSign ASL v1.0 (CC BY 4.0). Se examina con signos y personas que no ha visto, y con UTD-MHAD, que es otro mundo.
 # python entrena.py <pop.jsonl> <signos.json> <utd.jsonl> <salida.pt> [pasos]
 import sys,json,math,random,time,numpy as np,torch,torch.nn as nn,torch.nn.functional as F
-torch.manual_seed(5); np.random.seed(5); random.seed(5); torch.set_num_threads(8)
+try: # En Windows, un proceso sin ventana va frenado para ahorrar energía: aquí no interesa.
+    import ctypes; class_=type('E',(ctypes.Structure,),{'_fields_':[('v',ctypes.c_ulong),('c',ctypes.c_ulong),('s',ctypes.c_ulong)]}); e_=class_(1,1,0); k_=ctypes.windll.kernel32; k_.GetCurrentProcess.restype=ctypes.c_void_p; k_.SetProcessInformation(ctypes.c_void_p(k_.GetCurrentProcess()),4,ctypes.byref(e_),ctypes.sizeof(e_))
+except Exception: pass
+torch.manual_seed(5); np.random.seed(5); random.seed(5); torch.set_num_threads(6)
 T=32; DIM=[8,26,5]; N=sum(DIM); PASOS=int(sys.argv[5]) if len(sys.argv)>5 else 1500
 def lee(f):
     o=[]
@@ -34,6 +37,27 @@ def ruido(a):
     x[:,34:39]+=r.normal(0,.05,5); 
     if r.rand()<.15: x[:,34:39]=x[:1,34:39]
     return x+r.normal(0,.015,x.shape)
+# Gestos inventados: un recorrido de una o dos manos que cada «persona» repite con sus tiempos y sus manías. PopSign son signos pequeños de una mano; esto enseña el resto del espacio.
+def inventa():
+    r=np.random; u=r.rand(); act=(u<.62,u>.38); sim=r.rand()<.6; K=r.randint(1,4); arco=[]
+    for h in (1,-1): # izquierda x positiva, derecha negativa, en anchos de hombros; y crece hacia abajo
+        q=np.stack([h*r.uniform(-.7,1.7,K),r.uniform(-1.3,1.2,K)],1); arco.append(q)
+    if sim: arco[1]=arco[0]*np.array([-1,1])
+    ag=r.rand()<.45; osc=[r.uniform(-.45,.45,2) for _ in (0,1)]; 
+    if sim: osc[1]=osc[0]*np.array([1 if r.rand()<.3 else -1,1])
+    return dict(act=act,arco=arco,ag=ag,osc=osc,ciclos=r.choice([1.5,2,3,4]),circ=r.rand()<.3,mano=[r.normal(0,.9,12) for _ in (0,1)],cab=r.normal(0,.12,5)*(r.rand()<.4))
+def hazlo(g):
+    r=np.random; x=np.zeros((T,N),np.float32); t=np.linspace(0,1,T); a,b=r.uniform(.12,.28),r.uniform(.72,.9); env=np.clip(np.minimum(t/a,(1-t)/(1-b)),0,1); env=(1-np.cos(np.pi*env))/2; ci=max(1.,g['ciclos']+r.choice([-.5,0,0,.5])); fase=r.uniform(0,.6); pos=[]
+    for h in (0,1):
+        rep=np.array([(.6,-.6)[h]+r.normal(0,.05),1.6+r.normal(0,.12)])
+        if g['act'][h]:
+            P=g['arco'][h]+r.normal(0,.16,g['arco'][h].shape); k=np.clip((t-a)/(b-a),0,1)*(len(P)-1); i=np.minimum(k.astype(int),max(len(P)-2,0)); w=(1-np.cos(np.pi*(k-i)))/2; q=P[i]+(P[np.minimum(i+1,len(P)-1)]-P[i])*w[:,None]
+            if g['ag']: f=2*np.pi*ci*t+fase; o=g['osc'][h]*r.uniform(.75,1.25); q=q+np.stack([np.sin(f)*o[0],(np.cos(f) if g['circ'] else np.sin(f))*o[1]],1)
+            m=rep+(q-rep)*env[:,None]
+        else: m=np.repeat(rep[None],T,0)
+        pos.append(m); H=(.5,-.5)[h]; x[:,2*h]=H+(m[:,0]-H)*.5+(1,-1)[h]*r.uniform(.08,.24); x[:,2*h+1]=.5*m[:,1]+r.uniform(.1,.34); x[:,4+2*h:6+2*h]=m
+        ve=(m[:,1]<1.3)&(r.rand()<.8); o=8+13*h; x[:,o]=ve; x[:,o+1:o+13]=(g['mano'][h]+r.normal(0,.25,12))*ve[:,None]
+    x[:,34:39]=np.array([0,-.75,0,0,.3])+g['cab']*env[:,None]+r.normal(0,.04,5); return x
 class Red(nn.Module):
     def __init__(s,c=96,d=96):
         super().__init__(); s.a=nn.Conv1d(2*N,c,5,padding=2); s.b=nn.ModuleList([nn.Conv1d(c,c,5,padding=2) for _ in range(4)]); s.n=nn.ModuleList([nn.BatchNorm1d(c) for _ in range(5)]); s.z=nn.Linear(2*c,d); s.q=nn.Dropout(.15)
@@ -72,7 +96,7 @@ if __name__=='__main__':
     import re; uD=[]; 
     for f,_ in U: m=re.match(r'a(\d+)_s(\d+)_t(\d+)',f); uD.append((m[1],m[2]))
     uA=[a for _,a in U]
-    red=Red(); print(sum(p.numel() for p in red.parameters()),'parámetros'); op=torch.optim.AdamW(red.parameters(),3e-3,weight_decay=.02); pl=torch.optim.lr_scheduler.OneCycleLR(op,3e-3,total_steps=PASOS,pct_start=.15); t0=time.time(); mejor=(0,None); P_,K_=min(56,len(clases)),4
+    red=Red(); print(sum(p.numel() for p in red.parameters()),'parámetros'); op=torch.optim.AdamW(red.parameters(),3e-3,weight_decay=.02); pl=torch.optim.lr_scheduler.OneCycleLR(op,3e-3,total_steps=PASOS,pct_start=.15); t0=time.time(); mejor=(0,None); P_,K_,S_=min(40,len(clases)),4,24
     def nota():
         o={}
         for k in ('val','test'):
@@ -84,8 +108,11 @@ if __name__=='__main__':
         for j,(s,e) in enumerate(cs):
             v=(esp if e else tr)[s]
             for a in (random.sample(v,K_) if len(v)>=K_ else random.choices(v,k=K_)): X.append(entrada(ruido(a))); Y.append(j)
+        for j in range(S_):
+            g=inventa()
+            for _ in range(K_): X.append(entrada(ruido(hazlo(g)))); Y.append(P_+j)
         z=red(torch.tensor(np.stack(X))); y=torch.tensor(Y); m=z@z.T/.1; m=m-torch.eye(len(z))*1e9; pos=(y[:,None]==y[None])&~torch.eye(len(z),dtype=bool); l=-(F.log_softmax(m,1)*pos).sum(1)/pos.sum(1); l=l.mean(); op.zero_grad(); l.backward(); nn.utils.clip_grad_norm_(red.parameters(),1.); op.step(); pl.step()
         if paso%max(1,PASOS//6)==0:
             o=nota(); print(paso,f'{time.time()-t0:.0f} s pérdida {l.item():.2f}',{k:round(v,3) for k,v in o.items()},flush=True)
             if o.get('val',0)>=mejor[0]: mejor=(o.get('val',0),{k:v.clone() for k,v in red.state_dict().items()}); torch.save(mejor[1],sys.argv[4]) # se elige con «val», nunca con el examen
-    print('elegida con val',round(mejor[0],3))
+    print('elegida con val (nunca con el examen)',round(mejor[0],3))

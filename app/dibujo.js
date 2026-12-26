@@ -13,7 +13,7 @@ export const ASPECTO = {
 
 // rastro: fotogramas ya vistos, para dejar pintado el camino de las manos. fondo: null para dejarlo transparente. pulso: número que cambia el temblor del lápiz.
 export function pinta(x, f, W, H, { quien = 'pablo', rastro = [], fondo, pulso } = {}) {
-  const A = ASPECTO[quien], Z = 1.26, p = q => [W / 2 + (q[0] - .5) * W * Z, H * .46 + (q[1] - .42) * W * Z], a = p(f.c[11]), b = p(f.c[12]), e = Math.hypot(a[0] - b[0], a[1] - b[1]), hx = (a[0] + b[0]) / 2, hy = (a[1] + b[1]) / 2;
+  const A = ASPECTO[quien], Z = 1.26, M = Math.min(W, H * 1.08) * Z, p = q => [W / 2 + (q[0] - .5) * M, H * .46 + (q[1] - .42) * M], a = p(f.c[11]), b = p(f.c[12]), e = Math.hypot(a[0] - b[0], a[1] - b[1]), hx = (a[0] + b[0]) / 2, hy = (a[1] + b[1]) / 2;
   const cara = n => f.f[CARA.indexOf(n)] || 0, r = dado(7 + (pulso ?? (rastro.length / 3 | 0)) % 4), t = (n = .01) => (r() - .5) * e * n * 2;
   const linea = (g, c = TINTA) => { x.lineWidth = e * g; x.strokeStyle = c; }, forma = (fn, relleno, g = .038, c) => { x.beginPath(); fn(); if (relleno) { x.fillStyle = relleno; x.fill(); } if (g) { linea(g, c); x.stroke(); } };
   if (fondo === null) x.clearRect(0, 0, W, H); else { x.fillStyle = fondo || A.fondo; x.fillRect(0, 0, W, H); }

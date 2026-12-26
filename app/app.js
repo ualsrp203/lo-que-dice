@@ -96,7 +96,16 @@ function que() {
     const G = M.ENTRADAS, g = G[Math.floor(Math.random() * G.length)][0], sem = 1000 + Math.floor(Math.random() * 1e6), dibujo = { g, semilla: sem };
     return pon({}, h('h1', {}, '¿Qué dice Pablo?'), h('p', {}, 'Mira este momento e intenta adivinarlo. Después, pregunta a la aplicación.'), visor({ dibujo }, 'Ver el momento'), h('div', { class: 'pila' }, h('button', { class: 'fuerte', onclick: async () => { const x = await M.ejemplo(g, sem); responde({ ...x, id: id(), foto: fotoDibujo(g, sem) }); } }, '¿Qué dice?'), h('button', { onclick: que }, 'Otro momento')), h('p', { class: 'nota' }, DEMO ? 'Pablo es un personaje dibujado. Esta versión no se puede usar con personas reales.' : 'Estás usando la persona dibujada. Para crear un diccionario de verdad, ve a Más y borra la muestra.'));
   }
-  pon({}, h('h1', {}, `¿Qué dice ${nombre()}?`), camarada(b => responde(null, b)), h('p', {}, 'Que se le vean la cara y los brazos. Graba solo el gesto, de dos a seis segundos.'), lugares);
+  pon({}, h('h1', {}, `¿Qué dice ${nombre()}?`), camarada(b => responde(null, b)), h('p', {}, 'Que se le vean la cara y los brazos. Graba solo el gesto, de dos a seis segundos.'), h('button', { onclick: imita }, 'Mejor lo imito yo'), lugares);
+}
+// Buscar un gesto sin grabar a la persona: lo repite quien lo ha visto. No se guarda nada.
+function imita() {
+  pon({}, h('h1', {}, 'Haz tú el gesto'), camarada(async b => {
+    let x; try { x = await analiza(b, pensando('Buscando algo parecido')); } catch { aviso('No he podido leer ese vídeo. Prueba a grabarlo otra vez.'); return imita(); }
+    if (!x.gesto?.brazos) return pon({}, h('h1', {}, 'No te veo bien'), h('p', {}, 'Ponte donde se te vean la cabeza y las dos manos.'), h('button', { class: 'fuerte', onclick: imita }, 'Grabar otra vez'));
+    const { imitador } = await import('./nucleo/imita.js'), ej = E.entradas.flatMap(e => enseñables(e).map(z => ({ id: z.id, clase: e.id, gesto: z.gesto }))), r = (await imitador(ej)).quien(x.gesto);
+    pon({}, h('h1', {}, r.estado === 'nuevo' ? 'No encuentro nada parecido' : 'Quizá has visto esto'), r.estado === 'nuevo' && h('p', {}, 'Pregunta a su familia. Esto es lo que más se acerca:'), r.opciones.slice(0, 3).map(o => { const e = entrada(o.clase); return h('section', {}, h('p', { class: 'palabra' }, e.significado), visor(e.ejemplos.find(z => z.id === o.ejemplo), 'Ver el ejemplo'), hacer(e)); }), h('p', { class: 'nota' }, 'Al imitar se pierden detalles. Compara con el vídeo antes de fiarte. Lo que has grabado no se guarda.'), h('div', { class: 'pila' }, h('button', { class: 'fuerte', onclick: imita }, 'Imitar otro gesto'), h('button', { class: 'suave', onclick: que }, 'Volver')));
+  }, 'user'), h('p', {}, `Repite lo que ha hecho ${nombre()}, de cuerpo y de cara. Da igual con qué mano.`), h('button', { class: 'suave', onclick: que }, 'Volver'));
 }
 async function responde(x, blob) {
   if (blob) { const av = pensando('Mirando y escuchando'); try { x = { ...await analiza(blob, av), id: id(), blob }; } catch { aviso('No he podido leer ese vídeo. Prueba a grabarlo otra vez.'); return que(); } }

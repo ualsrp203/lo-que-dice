@@ -1,7 +1,8 @@
 // Decide a qué significado se parece más un momento, aprendiendo solo de los ejemplos de una persona.
 import { BLOQUES, dtw } from './gestos.js';
+import { huella } from './huella.js';
 
-export const PARTES = [...BLOQUES, 'sonido'];
+export const PARTES = [...BLOQUES, 'huella', 'sonido'];
 // Peso de partida de cada parte; se afina con los ejemplos de la persona. El sonido pesa poco porque, medido con ReCANVo, por sí solo casi no distingue.
 export const PREVIO = { brazos: 1, manos: .6, cabeza: .35, cara: .25, sonido: .5 };
 const DESTACA = 1.7;
@@ -10,6 +11,7 @@ const AUSENTE = 2.2; // coste, en unidades de la persona, cuando uno de los dos 
 export function distancias(a, b) {
   const d = {};
   for (const k of BLOQUES) d[k] = a.gesto?.[k] && b.gesto?.[k] ? dtw(a.gesto[k], b.gesto[k]) : a.gesto?.[k] || b.gesto?.[k] ? NaN : null;
+  d.huella = a.huella && b.huella ? coseno(a.huella, b.huella) : null; // solo si está cargada
   d.sonido = a.sonido && b.sonido ? coseno(a.sonido, b.sonido) : a.sonido || b.sonido ? NaN : null;
   return d; // null: no está en ninguno; NaN: está solo en uno
 }
@@ -22,13 +24,13 @@ export function coseno(a, b) {
 const mediana = v => { const o = v.filter(Number.isFinite).sort((a, b) => a - b); return o.length ? o[o.length >> 1] : NaN; };
 
 export class Cerebro {
-  // ejemplos: [{ id, clase, gesto, sonido }]
+  // ejemplos: [{ id, clase, gesto, sonido }]. opciones.huella: peso de la huella; sin él no se usa, porque con la misma persona no hace falta.
   constructor(ejemplos = [], opciones = {}) {
-    this.k = opciones.k ?? 2; this.previo = { ...PREVIO, ...opciones.previo }; this.aprende = opciones.aprende ?? true;
+    this.k = opciones.k ?? 2; this.ph = opciones.huella || 0; this.previo = { ...PREVIO, ...opciones.previo, huella: this.ph || 1 }; this.aprende = opciones.aprende ?? true; this.mide = opciones.mide ?? distancias;
     this.e = []; this.M = []; for (const x of ejemplos) this.suma(x);
     this.ajusta();
   }
-  suma(x) { this.M.push(this.e.map(y => distancias(x, y))); this.e.push(x); this.listo = false; }
+  suma(x) { x = { ...x, clase: String(x.clase), huella: this.ph ? x.huella ?? huella(x.gesto) : null }; this.M.push(this.e.map(y => this.mide(x, y))); this.e.push(x); this.listo = false; }
   d(i, j) { return i > j ? this.M[i][j] : this.M[j][i]; }
 
   // Unidad de cada parte: lo que cambia un mismo gesto de esta persona de una vez a otra.
@@ -78,7 +80,7 @@ export class Cerebro {
     const f = w => busca([.18, .35, .7], t => this.#coste(muestra, w, t), true) + freno * PARTES.reduce((s, p) => s + Math.log(w[p] / this.previo[p]) ** 2, 0);
     let mejor = f(this.w);
     for (let v = 0; v < 2; v++) for (const p of PARTES) {
-      if (!this.e.some(x => p === 'sonido' ? x.sonido : x.gesto?.[p])) continue;
+      if (!this.e.some(x => p === 'sonido' || p === 'huella' ? x[p] : x.gesto?.[p])) continue;
       for (const m of [.4, 2.2]) { const w = { ...this.w, [p]: this.w[p] * m }, c = f(w); if (c < mejor - 1e-4) { mejor = c; this.w = w; } }
     }
   }
@@ -87,7 +89,8 @@ export class Cerebro {
   responde(x, contexto) {
     if (!this.listo) this.ajusta();
     if (!this.e.length) return { estado: 'vacio', opciones: [] };
-    const ds = this.e.map(y => distancias(x, y)), d = j => ds[j], p = reparte(this.#puntos(d), this.t);
+    x = { ...x, huella: this.ph ? x.huella ?? huella(x.gesto) : null };
+    const ds = this.e.map(y => this.mide(x, y)), d = j => ds[j], p = reparte(this.#puntos(d), this.t);
     if (contexto) { let s = 0; for (const c in p) { p[c] *= Math.sqrt(contexto[c] ?? 1); s += p[c]; } for (const c in p) p[c] /= s; }
     const cerca = this.#cerca(d), nuevo = cerca > this.corte;
     const opciones = Object.entries(p).map(([clase, prob]) => {

@@ -4,7 +4,7 @@ import { ojo, mira, olvida } from '../app/nucleo/ojo.js';
 
 export const SEGUNDOS = 3.2;
 let corriente;
-export const carga = () => ojo();
+let lista; export const carga = () => lista ??= ojo().then(olvida).catch(e => { lista = null; throw e; }); // la primera imagen es la que más tarda: mejor mientras pone «Preparando»
 export async function abre(video) {
   cierra(); corriente = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } } });
   video.muted = true; video.playsInline = true; video.setAttribute('playsinline', ''); video.srcObject = corriente; await video.play();

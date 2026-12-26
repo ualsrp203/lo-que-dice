@@ -25,14 +25,15 @@ jobs:
         run: |
           mkdir -p capturas; APP=$(find build/Build/Products -name App.app -maxdepth 2 | head -1); du -sh "$APP"
           xcrun simctl list devices available | grep -E 'iPhone|iPad' | head -30
-          prueba() { # nombre, aparato, idioma
+          prueba() { # nombre, aparato, idioma, capturas de más mientras se prueba el modelo
             U=$(xcrun simctl list devices available -j | python3 -c "import json,sys; d=json.load(sys.stdin)['devices']; print(next((x['udid'] for k in sorted(d,reverse=True) if 'iOS' in k for x in d[k] if x['name'].startswith('$2')),''))")
             [ -z "$U" ] && { echo "no hay $2"; return; }
             xcrun simctl bootstatus "$U" -b > /dev/null; xcrun simctl status_bar "$U" override --time 9:41 --batteryState charged --batteryLevel 100 --cellularBars 4 --wifiBars 3 || true
             xcrun simctl install "$U" "$APP"; xcrun simctl launch "$U" io.github.ualsrp203.loquedicepablo -AppleLanguages "($3)" -AppleLocale "$3"
-            for i in $(seq -w 1 34); do sleep 2; xcrun simctl io "$U" screenshot "capturas/$1-$3-$i.png" 2> /dev/null; done; xcrun simctl shutdown "$U"
+            for i in $(seq -w 1 32); do sleep 2; xcrun simctl io "$U" screenshot "capturas/$1-$3-$i.png" 2> /dev/null; done
+            for i in $(seq 40 $((39 + $4))); do sleep 20; xcrun simctl io "$U" screenshot "capturas/$1-$3-$i.png" 2> /dev/null; done; xcrun simctl shutdown "$U"
           }
-          prueba iphone 'iPhone 17 Pro Max' es; prueba iphone 'iPhone 17 Pro Max' en; prueba ipad 'iPad Pro 13' es; prueba ipad 'iPad Pro 13' en
+          prueba iphone 'iPhone 17 Pro Max' es 3; prueba iphone 'iPhone 17 Pro Max' en 0; prueba ipad 'iPad Pro 13' es 9; prueba ipad 'iPad Pro 13' en 0
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: capturas-apple, path: movil/capturas, retention-days: 14 }
@@ -59,12 +60,16 @@ jobs:
       - run: echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm.rules && sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
       - name: Abrir en un emulador
         uses: reactivecircus/android-emulator-runner@v2
+        timeout-minutes: 12
+        continue-on-error: true # si el emulador se cae, la compilación para tiendas sigue
         with:
           api-level: 35
           target: google_apis
           arch: x86_64
           profile: pixel_7
           disable-animations: true
+          ram-size: 4096M
+          cores: 4
           working-directory: movil
           script: bash emulador.sh
       - uses: actions/upload-artifact@v5
