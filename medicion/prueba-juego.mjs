@@ -1,11 +1,11 @@
 // node prueba-juego.mjs <carpeta de capturas> [ancho alto] [en] [raíz] : juega de principio a fin sin cámara y mira que nada falle ni salga fuera.
-import path from 'path'; import { abre } from './servidor-juego.mjs'; import { abreNavegador } from './navegador.mjs'; import { PERSONAJES, QUIENES } from '../app/personajes.js';
+import path from 'path'; import { abre } from './servidor-juego.mjs'; import { abreNavegador } from './navegador.mjs'; import { PERSONAJES, QUIENES, entrada } from '../app/personajes.js';
 const [, , sal, W = 390, H = 844, l = 'es', raiz] = process.argv, s = await abre(0, raiz), b = await abreNavegador([`--lang=${l}`]), p = await b.newPage(), mal = [], fuera = []; let n = 0;
 p.on('pageerror', e => mal.push(e.message)); p.on('console', m => m.type() === 'error' && mal.push(m.text())); p.on('request', r => { const u = r.url(); if (!u.startsWith(`http://localhost:${s.puerto}`) && !/^(data|blob):/.test(u)) fuera.push(u); }); p.on('response', r => r.status() >= 400 && mal.push(r.status() + ' ' + r.url()));
 await p.setViewport({ width: +W, height: +H, deviceScaleFactor: 1, hasTouch: true }); await p.goto(`http://localhost:${s.puerto}/juego/`); await p.evaluate(l => localStorage.setItem('idioma', l), l); await p.reload(); await p.evaluate(() => document.fonts.ready);
 const di = ms => new Promise(r => setTimeout(r, ms)), foto = async (x, ms = 1900) => { await di(ms); await p.screenshot({ path: path.join(sal, `j-${W}-${l}-${String(++n).padStart(2, '0')}-${x}.png`) }); const d = await p.evaluate(() => document.documentElement.scrollWidth - innerWidth); if (d > 1) mal.push(`${x}: se sale ${d} px`); };
 const pulsa = t => p.evaluate(t => { const b = [...document.querySelectorAll('button')].find(b => t instanceof Object ? false : b.textContent.includes(t)); if (!b) throw new Error('no está el botón ' + t); b.click(); }, t), clic = c => p.evaluate(c => document.querySelector(c).click(), c), k = l === 'en' ? 3 : 2;
-const acierta = q => p.evaluate(v => { const b = [...document.querySelectorAll('.respuestas button')].find(b => v.includes(b.textContent)); b.click(); return b.textContent; }, Object.values(PERSONAJES[q].gestos).map(g => g[k][0]));
+const acierta = q => p.evaluate(v => { const b = [...document.querySelectorAll('.respuestas button')], t = b.map(x => x.textContent), e = v.find(([si, ...no]) => t.includes(si) && no.every(x => t.includes(x))); b[t.indexOf(e[0])].click(); return e[0]; }, Object.keys(PERSONAJES[q].gestos).map(g => { const e = entrada(q, g, l); return [e.que, ...e.falsas]; }));
 await foto('inicio', 600); let jugadas = 0;
 for (const q of QUIENES) {
   await clic(`.amigo.${q}`); if (q === 'vera') await foto('persona', 500); await clic('.acciones button'); if (q === 'noa') await foto('pregunta');

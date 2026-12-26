@@ -3,7 +3,7 @@
 import { Cerebro } from './cerebro.js';
 import { carga } from './huella.js';
 import { espejo } from './copia.js';
-export const PESO = .5; // elegido con medicion/mide-huella.mjs
+export const PESO = .25; // elegido con medicion/mide-huella.mjs
 
 // Quien imita de frente suele hacerlo como en un espejo, con el otro brazo. Se prueban las dos versiones.
 export function reflejo(g) {
