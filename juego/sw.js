@@ -1,0 +1,5 @@
+// Guarda lo que se va usando para que el juego funcione sin internet. Primero la red, y si no hay, lo guardado.
+const N = 'pablo-juego-1';
+self.addEventListener('install', e => e.waitUntil(caches.open(N).then(c => c.addAll(['./', 'juego.css', 'juego.js', 'textos.js', 'escena.js', '../app/personajes.js', '../app/dibujo.js', '../app/trazo.js', '../app/nucleo/gestos.js', '../app/letras/atkinson-latin.woff2', '../app/letras/piazzolla-latin.woff2', '../app/letras/piazzolla-cursiva-latin.woff2'])).then(() => self.skipWaiting())));
+self.addEventListener('activate', e => e.waitUntil(caches.keys().then(k => Promise.all(k.filter(x => x.startsWith('pablo-juego-') && x !== N).map(x => caches.delete(x)))).then(() => self.clients.claim())));
+self.addEventListener('fetch', e => { const r = e.request; if (r.method !== 'GET' || !r.url.startsWith(self.location.origin)) return; const pesa = /\.(wasm|task|woff2|png)$/.test(r.url); e.respondWith((async () => { const c = await caches.open(N), g = await c.match(r); if (pesa && g) return g; try { const x = await fetch(r); if (x.ok) c.put(r, x.clone()); return x; } catch (f) { if (g) return g; throw f; } })()); });

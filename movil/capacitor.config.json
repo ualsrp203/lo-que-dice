@@ -1,0 +1,1 @@
+{ "appId": "io.github.ualsrp203.loquedicepablo", "appName": "Lo que dice Pablo", "webDir": "www", "backgroundColor": "#FFFFFF", "ios": { "contentInset": "never" }, "server": { "androidScheme": "https" } }

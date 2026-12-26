@@ -1,0 +1,26 @@
+# Firma y sube a App Store Connect (TestFlight). Necesita una cuenta de Apple Developer y cuatro secretos: ver movil/SUBIR.md.
+name: Subir a App Store Connect
+on: { workflow_dispatch: }
+permissions: { contents: read }
+jobs:
+  subir:
+    runs-on: macos-26
+    timeout-minutes: 45
+    defaults: { run: { working-directory: movil } }
+    env: { EQUIPO: '${{ secrets.APPLE_TEAM_ID }}', CLAVE: '${{ secrets.ASC_KEY_ID }}', EMISOR: '${{ secrets.ASC_ISSUER_ID }}' }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with: { node-version: 24 }
+      - name: Comprobar los secretos
+        run: test -n "$EQUIPO" && test -n "$CLAVE" && test -n "$EMISOR" || { echo '::error::Faltan secretos. Los pasos están en movil/SUBIR.md'; exit 1; }
+      - run: npm ci --no-audit --no-fund && node monta.mjs && npx cap sync ios
+      - name: Archivar, firmar y subir
+        env: { P8: '${{ secrets.ASC_KEY_P8 }}' }
+        run: |
+          K="$RUNNER_TEMP/clave.p8"; printf '%s' "$P8" > "$K"; A="-allowProvisioningUpdates -authenticationKeyPath $K -authenticationKeyID $CLAVE -authenticationKeyIssuerID $EMISOR"
+          xcodebuild -project ios/App/App.xcodeproj -scheme App -configuration Release -destination 'generic/platform=iOS' -archivePath build/Pablo.xcarchive DEVELOPMENT_TEAM="$EQUIPO" CURRENT_PROJECT_VERSION=${{ github.run_number }} $A -quiet archive
+          cat > "$RUNNER_TEMP/opciones.plist" <<P
+          <?xml version="1.0" encoding="UTF-8"?><plist version="1.0"><dict><key>method</key><string>app-store-connect</string><key>destination</key><string>upload</string><key>teamID</key><string>$EQUIPO</string><key>signingStyle</key><string>automatic</string></dict></plist>
+          P
+          xcodebuild -exportArchive -archivePath build/Pablo.xcarchive -exportOptionsPlist "$RUNNER_TEMP/opciones.plist" -exportPath build/salida $A; rm -f "$K"

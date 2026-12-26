@@ -1,7 +1,7 @@
 // Una persona inventada y dibujada, para probar la app sin grabar a nadie. Los gestos y los sonidos salen de fórmulas.
 import { rasgos, CARA, FPS } from './nucleo/gestos.js';
 import { escucha, HZ } from './nucleo/oido.js';
-import { contorno, ROJO, AZUL } from './trazo.js';
+import { pinta as dibuja } from './dibujo.js';
 
 export function dado(s) { return () => { s = s + 0x6D2B79F5 | 0; let t = Math.imul(s ^ s >>> 15, 1 | s); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
 const S = Math.sin, PI = Math.PI, sube = (t, a, b) => { const q = Math.max(0, Math.min(1, (t - a) / (b - a))); return q * q * (3 - 2 * q); }, meseta = t => sube(t, .1, .35) * (1 - sube(t, .75, .95));
@@ -50,36 +50,5 @@ export function voz(g, semilla) {
 }
 export async function ejemplo(g, semilla) { return { gesto: rasgos(fotogramas(g, semilla)), sonido: await escucha(voz(g, semilla)), dibujo: { g, semilla }, visto: { cuerpo: true, manos: true, cara: true, sonido: true } }; }
 
-// Dibuja a Pablo a lápiz: un azul y un rojo, como los de dos puntas. «rastro» son los fotogramas ya vistos y deja el camino de las manos.
-const TINTA = '#16235A', FONDO = '#E3EBF8';
-export function pinta(x, f, W, H, { rastro = [], fondo = FONDO } = {}) {
-  const p = q => [q[0] * W, q[1] * W * .98 - H * .04], A = p(f.c[11]), B = p(f.c[12]), esc = Math.hypot(A[0] - B[0], A[1] - B[1]), hx = (A[0] + B[0]) / 2, hy = (A[1] + B[1]) / 2, cara = n => f.f[CARA.indexOf(n)] || 0;
-  // El pulso cambia cada tres fotogramas, como en una animación dibujada a mano.
-  const r = dado(7 + (rastro.length / 3 | 0) % 4), t = (n = .012) => (r() - .5) * esc * n * 2, linea = (g, c = TINTA) => { x.lineWidth = esc * g; x.strokeStyle = c; };
-  if (fondo) { x.fillStyle = fondo; x.fillRect(0, 0, W, H); } else x.clearRect(0, 0, W, H); x.lineCap = x.lineJoin = 'round';
-  // Jersey de rayas
-  const torso = new Path2D(), a = esc * .64; torso.moveTo(hx - esc * .2, hy - esc * .2); torso.quadraticCurveTo(hx - esc * .24, hy - esc * .06, hx - a + t(), hy + esc * .1); torso.quadraticCurveTo(hx - a * 1.12, hy + esc, hx - a * 1.02 + t(), H + 20); torso.lineTo(hx + a * 1.02 + t(), H + 20); torso.quadraticCurveTo(hx + a * 1.12, hy + esc, hx + a + t(), hy + esc * .1); torso.quadraticCurveTo(hx + esc * .24, hy - esc * .06, hx + esc * .2, hy - esc * .2); torso.quadraticCurveTo(hx, hy + esc * .08, hx - esc * .2, hy - esc * .2);
-  x.fillStyle = '#fff'; x.fill(torso); x.save(); x.clip(torso); linea(.075, AZUL); for (let y = hy + esc * .22; y < H + 20; y += esc * .22) { x.beginPath(); x.moveTo(hx - esc, y + t(.02)); x.quadraticCurveTo(hx, y + esc * .07, hx + esc, y + t(.02)); x.stroke(); } x.restore(); linea(.04); x.stroke(torso);
-  // Cabeza
-  const [nx, ny] = p(f.c[0]), [o1, o2] = [p(f.c[7]), p(f.c[8])], R = esc * .47; x.save(); x.translate(nx, ny - R * .12); x.rotate(Math.atan2(o1[1] - o2[1], o1[0] - o2[0])); x.fillStyle = '#fff'; linea(.04);
-  x.beginPath(); x.rect(-R * .36, R * .7, R * .72, R * .62); x.fill(); x.beginPath(); x.moveTo(-R * .36, R * .8); x.lineTo(-R * .38, R * 1.3); x.moveTo(R * .36, R * .8); x.lineTo(R * .38, R * 1.3); x.stroke();
-  for (const s of [-1, 1]) { x.beginPath(); x.ellipse(s * R * .88, R * .08, R * .15, R * .23, s * -.15, 0, 7); x.fill(); x.stroke(); }
-  x.beginPath(); x.moveTo(-R * .86, -R * .3); x.bezierCurveTo(-R * .94, R * .5, -R * .55, R * 1.06, t(), R * 1.06); x.bezierCurveTo(R * .55, R * 1.06, R * .94, R * .5, R * .86, -R * .3); x.bezierCurveTo(R * .7, -R * 1.1, -R * .7, -R * 1.1, -R * .86, -R * .3); x.fill(); x.stroke();
-  x.fillStyle = TINTA; x.beginPath(); x.moveTo(-R * .93, R * .02); const pelo = [[-1.08, -.42], [-1.02, -.86], [-.78, -.92], [-.72, -1.26], [-.42, -1.14], [-.2, -1.44], [.06, -1.18], [.36, -1.38], [.5, -1.08], [.86, -1.08], [.84, -.76], [1.1, -.5], [.93, .02], [.78, -.36], [.5, -.62], [.2, -.46], [-.08, -.68], [-.4, -.44], [-.74, -.5]]; for (const [u, v] of pelo) x.lineTo(u * R + t(.01), v * R + t(.01)); x.closePath(); x.fill();
-  const cierra = cara('eyeBlinkLeft') > .35, ceja = (cara('browInnerUp') - cara('browDownLeft')) * R * .16;
-  for (const s of [-1, 1]) { linea(.035); x.beginPath(); if (cierra) { x.moveTo(s * R * .5, -R * .02); x.quadraticCurveTo(s * R * .36, R * .1, s * R * .2, R * .02); x.stroke(); } else { x.ellipse(s * R * .36, 0, R * .062, R * .1, 0, 0, 7); x.fill(); } linea(.05); x.beginPath(); x.moveTo(s * R * .58, -R * .24 + ceja * .2); x.quadraticCurveTo(s * R * .38, -R * .34 - ceja * .4, s * R * .18, -R * .25 - ceja); x.stroke(); }
-  linea(.032); x.beginPath(); x.moveTo(R * .02, R * .06); x.lineTo(-R * .1, R * .32); x.lineTo(R * .05, R * .34); x.stroke();
-  const son = (cara('mouthSmileLeft') - cara('mouthFrownLeft')) * R * .3, ab = cara('jawOpen') * R * .55, an = R * (.33 - .2 * cara('mouthPucker')), y0 = R * .6 - son * .35; x.beginPath(); x.moveTo(-an, y0); x.quadraticCurveTo(0, R * .6 + son + ab, an, y0); if (ab > R * .08) { x.quadraticCurveTo(0, R * .6 + son * .3 - ab * .15, -an, y0); x.fillStyle = ROJO; x.fill(); } x.stroke(); x.restore();
-  // Camino de las manos
-  for (const [k, c] of [[15, ROJO], [16, AZUL]]) { const q = rastro.map(z => p(z.c[k])); if (q.length < 4) continue; const xs = q.map(v => v[0]), ys = q.map(v => v[1]); if (Math.max(...xs) - Math.min(...xs) + Math.max(...ys) - Math.min(...ys) < esc * .5) continue; const o = contorno(q, esc * .05, esc * .17); x.fillStyle = c; x.globalAlpha = .9; x.beginPath(); o.forEach((v, i) => i ? x.lineTo(...v) : x.moveTo(...v)); x.fill(); x.globalAlpha = 1; }
-  // Brazos con su manga de rayas y manos del color de su trazo
-  for (const [h, c, m, col] of [[11, 13, 15, ROJO], [12, 14, 16, AZUL]]) {
-    const s = p(f.c[h]), e = p(f.c[c]), w = p(f.c[m]), lado = h === 11 ? 1 : -1, s1 = [s[0] + lado * esc * .06, s[1] + esc * .2], q = u => [0, 1].map(i => (1 - u) ** 2 * s1[i] + 2 * u * (1 - u) * (e[i] * 1.5 - (s1[i] + w[i]) * .25) + u * u * w[i]), P = Array.from({ length: 25 }, (_, i) => q(i / 24)), tira = () => { x.beginPath(); P.forEach((v, i) => i ? x.lineTo(...v) : x.moveTo(...v)); x.stroke(); };
-    linea(.34); tira(); linea(.26, '#fff'); tira(); linea(.06, AZUL); x.lineCap = 'butt';
-    for (let i = 3; i < 23; i += 4) { const g = [P[i + 1][0] - P[i - 1][0], P[i + 1][1] - P[i - 1][1]], l = Math.hypot(...g) || 1, n = esc * .13; x.beginPath(); x.moveTo(P[i][0] - g[1] / l * n, P[i][1] + g[0] / l * n); x.lineTo(P[i][0] + g[1] / l * n, P[i][1] - g[0] / l * n); x.stroke(); } x.lineCap = 'round';
-    // Mano: palma, dedos juntos y pulgar, girada según el antebrazo
-    const u = P[24], v = P[21]; x.save(); x.translate(w[0], w[1]); x.rotate(Math.atan2(u[1] - v[1], u[0] - v[0]) - PI / 2); x.scale(lado, 1); x.fillStyle = col; linea(.04);
-    x.beginPath(); x.moveTo(-esc * .115, -esc * .08); x.bezierCurveTo(-esc * .17, esc * .1, -esc * .15, esc * .33, -esc * .02, esc * .34); x.bezierCurveTo(esc * .1, esc * .34, esc * .13, esc * .22, esc * .12, esc * .12); x.bezierCurveTo(esc * .2, esc * .16, esc * .25, esc * .1, esc * .2, esc * .04); x.quadraticCurveTo(esc * .15, -esc * .04, esc * .115, -esc * .08); x.closePath(); x.fill(); x.stroke();
-    linea(.028); x.beginPath(); x.moveTo(-esc * .03, esc * .19); x.lineTo(-esc * .035, esc * .31); x.moveTo(esc * .045, esc * .19); x.lineTo(esc * .04, esc * .3); x.stroke(); x.restore();
-  }
-}
+// El dibujo es el mismo que el del juego.
+export const pinta = (x, f, W, H, o = {}) => dibuja(x, f, W, H, { quien: 'pablo', ...o });

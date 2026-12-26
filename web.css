@@ -15,7 +15,7 @@ button:hover,.boton:hover{background:var(--cielo)}.fuerte{background:var(--azul)
 .fila{display:flex;flex-wrap:wrap;gap:.7rem;margin:1.4rem 0}
 /* El juego */
 #juego{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,1fr);min-height:min(100svh,54rem)}
-.escena{position:relative;background:var(--cielo);overflow:hidden;min-height:22rem}.escena canvas{position:absolute;top:3%;left:50%;height:132%;width:auto;transform:translateX(-50%)}
+.escena{position:relative;background:var(--cielo);overflow:hidden;min-height:22rem}.escena canvas{position:absolute;top:6%;left:50%;height:100%;width:auto;transform:translateX(-50%)}
 .escena .fila{position:absolute;left:var(--lado);bottom:1.4rem;margin:0}
 .habla{padding:6.5rem var(--lado) 3rem;display:flex;flex-direction:column;justify-content:center}
 .respuestas{display:grid;gap:.6rem;margin:1.5rem 0 1rem;max-width:30rem}.cuantos{font-weight:700;margin:0 0 .6rem}
@@ -30,9 +30,15 @@ button:hover,.boton:hover{background:var(--cielo)}.fuerte{background:var(--azul)
 table{border-collapse:collapse;width:100%;border-top:2px solid var(--tinta)}caption{text-align:left;padding-bottom:.8rem}th,td{text-align:left;vertical-align:top;padding:.9rem 1.2rem .9rem 0;border-bottom:2px solid var(--raya)}th{font-weight:400}td:nth-child(2){font:800 1.9rem/1.1 Piazzolla,serif;white-space:nowrap}td:last-child{color:var(--gris);font-size:1rem}thead th{font-weight:700;font-size:1rem}
 .tramo ul.lisa{margin:.8rem 0;padding-left:1.2rem;max-width:60ch}.lisa li{margin:.6rem 0}
 footer{padding:2.5rem var(--lado);border-top:2px solid var(--tinta);font-size:1rem}
-@media(max-width:820px){#juego{grid-template-columns:1fr;min-height:0}.escena{min-height:0;height:46svh;max-height:27rem}.escena canvas{top:2.6rem;height:118%}.escena .fila{bottom:.8rem;right:var(--lado);justify-content:space-between;flex-wrap:nowrap}.escena button{min-height:2.75rem;padding:.5rem .8rem;font-size:1rem}.respuestas{grid-template-columns:1fr 1fr;margin:1rem 0}.respuestas button{padding:.7rem .8rem}.habla{padding:1.6rem var(--lado) 3rem;justify-content:start}.tramo{grid-template-columns:1fr}header{padding-block:.3rem}header .voz{font-size:1.2rem;white-space:nowrap}header nav{gap:1rem}header nav a.prescinde{display:none}td,th{padding-right:.8rem}td:nth-child(2){font-size:1.5rem}}
+@media(max-width:820px){#juego{grid-template-columns:1fr;min-height:0}.escena{min-height:0;height:46svh;max-height:27rem}.escena canvas{top:2.4rem;height:80%}.escena .fila{bottom:.8rem;right:var(--lado);justify-content:space-between;flex-wrap:nowrap}.escena button{min-height:2.75rem;padding:.5rem .8rem;font-size:1rem}.respuestas{grid-template-columns:1fr 1fr;margin:1rem 0}.respuestas button{padding:.7rem .8rem}.habla{padding:1.6rem var(--lado) 3rem;justify-content:start}.tramo{grid-template-columns:1fr}header{padding-block:.3rem}header .voz{font-size:1.2rem;white-space:nowrap}header nav{gap:1rem}header nav a.prescinde{display:none}td,th{padding-right:.8rem}td:nth-child(2){font-size:1.5rem}}
 @media(max-width:560px){table,tbody,tr,td,tbody th{display:block;border:0;padding:0}thead{display:none}tr{border-bottom:2px solid var(--raya);padding:1rem 0}td:nth-child(2){font-size:2rem;margin:.2rem 0}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 .tramo.azul .boton{color:var(--tinta);border-color:#fff}
 .tramo.azul .trazo{background:#fff;border-radius:3px;padding:.6rem}.tramo.azul .cuerpo{stroke:var(--raya)}
 #contacto{align-items:start}
+
+/* Los cuatro */
+.grupo{padding:0 var(--lado) clamp(3.5rem,8vw,7rem);display:grid;gap:0 clamp(2rem,5vw,5rem);align-items:end;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr)}.grupo img{width:100%;height:auto;border-bottom:2px solid var(--tinta)}.grupo .fuerte{color:#fff}
+@media(max-width:960px){.grupo{grid-template-columns:1fr;gap:1.6rem}}
+footer a{color:inherit;margin-left:1rem}
+.hoja main{padding:7rem var(--lado) 5rem;max-width:52rem}.hoja h2{font-size:1.7rem;margin-top:2.2rem}.hoja header{position:static}.hoja main{padding-top:2rem}
