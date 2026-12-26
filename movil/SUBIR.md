@@ -15,7 +15,8 @@ La aplicación compila sola en GitHub. Para que llegue a las tiendas faltan paso
 5. En https://developer.apple.com/account/resources/identifiers registra el identificador `io.github.ualsrp203.loquedicepablo`.
 6. En App Store Connect, Apps → **+** → Nueva app, con ese identificador y los datos de [FICHA.md](FICHA.md).
 7. En GitHub, Actions → **Subir a App Store Connect** → Run workflow. La versión aparece en TestFlight cuando Apple termina de procesarla.
-8. Pruébala en tu iPhone con TestFlight, sobre todo la cámara. Después elige esa compilación, sube las capturas y pulsa Enviar a revisión.
+8. Pruébala en tu iPhone con TestFlight, sobre todo «Hazlo tú» y «Vuestro idioma»: los simuladores no tienen cámara y allí la primera imagen tardó entre 8 y 92 segundos. Un iPhone de verdad debería tardar mucho menos, pero está sin comprobar.
+9. Sube las capturas de `capturas-tienda/` (`iphone-es`, `iphone-en`, `ipad-es`, `ipad-en`), elige la compilación y pulsa Enviar a revisión.
 
 La declaración de comerciante de la Unión Europea la decides tú: si la app es gratis y no es tu actividad profesional, lo normal es declararse no comerciante.
 
@@ -23,7 +24,7 @@ La declaración de comerciante de la Unión Europea la decides tú: si la app es
 
 1. Crea la cuenta en https://play.google.com/console/signup . Se paga una vez y verifica tu identidad.
 2. Las cuentas personales nuevas tienen que hacer una **prueba cerrada con 12 personas durante 14 días seguidos** antes de publicar: https://support.google.com/googleplay/android-developer/answer/14151465
-3. Crea la app con [FICHA.md](FICHA.md) y sube el archivo `.aab` que deja la compilación «Aplicación» en GitHub (artefacto `android`).
+3. Crea la app con [FICHA.md](FICHA.md) y sube el archivo `.aab` que deja la compilación «Aplicación» en GitHub (artefacto `android`). Las capturas, el icono y la cabecera están en `capturas-tienda/`.
 
 ## Mientras tanto
 
